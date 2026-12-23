@@ -1,0 +1,16 @@
+# Build output
+dist/
+build/
+.gradle/
+
+# Secrets and signing keys: never commit these
+*.keystore
+*.jks
+local.properties
+.env
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

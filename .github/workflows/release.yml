@@ -1,0 +1,35 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -B -m unittest discover tests
+      - name: Installer tests
+        shell: powershell
+        run: ./tests/test_install.ps1
+      - run: python tools/build.py
+      - name: Check the tag matches the changelog
+        run: |
+          test -f "dist/phone-drive-$GITHUB_REF_NAME.zip"
+          cd dist && sha256sum "phone-drive-$GITHUB_REF_NAME.zip" > "phone-drive-$GITHUB_REF_NAME.zip.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # never replace a release people may already have downloaded
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "::error::$GITHUB_REF_NAME is already released. Use a new version."; exit 1; fi
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## \[/{on=index($0,"[" v "]")} on&&!/^## \[/' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" dist/phone-drive-*.zip dist/*.sha256 --title "Phone Drive $GITHUB_REF_NAME" --notes-file notes.md --latest

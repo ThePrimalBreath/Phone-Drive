@@ -1,0 +1,44 @@
+name: Build
+on:
+  push:
+    branches: [main, 'test/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Drive and copy tests
+        run: python -B -m unittest discover tests
+      - name: Installer in Windows PowerShell
+        shell: powershell
+        run: ./tests/test_install.ps1
+      - name: Installer in PowerShell 7
+        shell: pwsh
+        run: ./tests/test_install.ps1
+      - run: python tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-drive
+          path: dist/*.zip
+  android-tools:
+    # The same tests with toybox and mksh, the tools a phone really uses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -B -m unittest discover tests
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mksh toybox
+          mkdir toys && for t in $(toybox); do ln -s "$(command -v toybox)" "toys/$t"; done
+      - run: python -B -m unittest discover tests
+        env:
+          PHONE_SHELL: /usr/bin/mksh
+          PHONE_TOOLS: ${{ github.workspace }}/toys
