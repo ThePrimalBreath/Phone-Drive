@@ -9,8 +9,8 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Drive and copy tests
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: ./tests/test_install.ps1
       - run: python tools/build.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: phone-drive
           path: dist/*.zip
@@ -30,8 +30,8 @@ jobs:
     # The same tests with toybox and mksh, the tools a phone really uses
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: python -B -m unittest discover tests
