@@ -381,7 +381,7 @@ class Phone:
         names = self._hidden.get(path)
         if not names:
             return b""
-        clean = "".join(f"  {re.sub(r'[^ -~\u00a0-\ud7ff]', '?', n)}\r\n" for n in sorted(names))
+        clean = "".join("  " + re.sub(r"[^ -~\u00a0-\ud7ff]", "?", n) + "\r\n" for n in sorted(names))
         return (f"Windows cannot show {len(names)} item(s) in this folder because of characters "
                 "in their names.\r\nThey are still on the phone, but are NOT included when you "
                 "copy this folder.\r\nRename them on the phone to see them here:\r\n\r\n"
