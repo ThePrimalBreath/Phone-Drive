@@ -8,6 +8,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +34,7 @@ jobs:
           name: phone-drive
           path: dist/*.zip
   android-tools:
+    timeout-minutes: 10
     # The same tests with toybox and mksh, the tools a phone really uses
     runs-on: ubuntu-latest
     steps:
@@ -44,7 +46,9 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mksh toybox
           mkdir toys && for t in $(toybox); do ln -s "$(command -v toybox)" "toys/$t"; done
-      - run: python -B -m unittest discover tests
+          # Android's toybox has dd, but Ubuntu's leaves it out
+          [ -e toys/dd ] || ln -s "$(command -v dd)" toys/dd
+      - run: timeout -s INT 90 python -X faulthandler -B -m unittest discover -v tests
         env:
           PHONE_SHELL: /usr/bin/mksh
           PHONE_TOOLS: ${{ github.workspace }}/toys

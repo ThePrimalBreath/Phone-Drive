@@ -121,7 +121,7 @@ def get(phone, source, target, wait=60):
         raise Stop(f"Already there, not replacing it: {target}")
     part = target.with_name(target.name + ".phonedrive-part")
     about = target.with_name(target.name + ".phonedrive-info")
-    src, wanted, waiting, seen = shlex.quote(source), None, False, time.monotonic()
+    src, wanted, waiting, seen, stuck = shlex.quote(source), None, False, time.monotonic(), 0
 
     while True:
         answer = None
@@ -158,6 +158,7 @@ def get(phone, source, target, wait=60):
             continue
         if done == size and part.exists():
             break
+        before = done
         print(f"Copying from {done / 1e9:.2f} of {size / 1e9:.2f} GB", flush=True)
         try:
             proc = subprocess.Popen(
@@ -183,6 +184,10 @@ def get(phone, source, target, wait=60):
             proc.kill()
             proc.wait()
         if done < size:
+            stuck = stuck + 1 if done == before else 0
+            if stuck == 10:
+                raise Stop("The phone answers but is not sending this file, so it may be damaged or "
+                           "locked. Run this again to carry on from here.")
             print(f"Connection dropped at {done * 100 // size}%", flush=True)
             phone.forget()
             time.sleep(3)

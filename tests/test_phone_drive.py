@@ -328,6 +328,15 @@ class Copy(unittest.TestCase):
         self.assertEqual([p.name for p in self.pc.iterdir()], ["big.bin"])
         self.assertIn("not replacing", self.get("big.bin"))
 
+    def test_get_gives_up_on_a_file_the_phone_will_not_send(self):
+        (self.fake.root / "bad.bin").write_bytes(b"x" * 1000)
+        for sent in [0] * 9 + [400] + [0] * 10:  # progress in between starts the count again
+            self.fake.on("^dd ", sent)
+        self.assertIn("not sending this file", self.get("bad.bin"))
+        self.assertEqual(self.fake.rules, [])
+        self.assertFalse((self.pc / "bad.bin").exists())
+        self.assertIn("DONE", self.get("bad.bin"))
+
     def test_get_leaves_other_partial_files_alone(self):
         (self.fake.root / "s.bin").write_bytes(b"right" * 100)
         (self.pc / "s.bin.part").write_text("someone else's")

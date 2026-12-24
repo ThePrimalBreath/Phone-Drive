@@ -1,5 +1,6 @@
 # Installs into a temporary folder with a pretend phone, checks it, and uninstalls again.
 # Real shortcuts, Windows settings and drives are never touched.
+$ErrorActionPreference = 'Continue'  # some checks make the installer fail on purpose
 $root = Split-Path $PSScriptRoot
 $box = Join-Path ([IO.Path]::GetTempPath()) "it's a [test] $([guid]::NewGuid().ToString('N').Substring(0, 8))"
 [void][IO.Directory]::CreateDirectory($box)
